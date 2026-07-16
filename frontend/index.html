@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Braise</title>
+<style>
+  :root{
+    --ink:#17140F;
+    --ink-2:#1F1B14;
+    --paper:#EDE6D8;
+    --paper-dim:#B9AF9C;
+    --ember:#E2883B;
+    --ember-dim:#7A4A22;
+    --rust:#9A3F2C;
+    --moss:#6C8060;
+    --line:#332C22;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .card{
+    width:100%;
+    max-width:480px;
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:36px 32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .seal{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:1px solid var(--ember-dim);
+    display:flex;align-items:center;justify-content:center;
+    position:absolute;top:24px;right:24px;
+    animation:glow 3.2s ease-in-out infinite;
+  }
+  .seal svg{width:16px;height:16px;}
+  @keyframes glow{
+    0%,100%{box-shadow:0 0 0 0 rgba(226,136,59,0.0);}
+    50%{box-shadow:0 0 10px 1px rgba(226,136,59,0.35);}
+  }
+  .seal.burned{animation:none;border-color:var(--rust);opacity:.5;}
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:30px;
+    letter-spacing:0.5px;
+    margin:0 0 4px 0;
+    color:var(--paper);
+  }
+  .tagline{
+    color:var(--paper-dim);
+    font-size:12px;
+    letter-spacing:0.06em;
+    margin:0 0 28px 0;
+    text-transform:uppercase;
+  }
+  .dropzone{
+    border:1px dashed var(--line);
+    border-radius:2px;
+    padding:28px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    margin-bottom:20px;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--ember);
+    background:rgba(226,136,59,0.05);
+  }
+  .dropzone input{display:none;}
+  .dz-label{font-size:13px;color:var(--paper-dim);}
+  .dz-file{font-size:13px;color:var(--ember);margin-top:6px;word-break:break-all;}
+  .row{display:flex;gap:12px;margin-bottom:20px;}
+  .field{flex:1;}
+  label{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin-bottom:6px;
+  }
+  select, .btn{
+    width:100%;
+    background:var(--ink);
+    color:var(--paper);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:10px 12px;
+    font-family:inherit;
+    font-size:13px;
+  }
+  select:focus, .btn:focus{outline:2px solid var(--ember);outline-offset:1px;}
+  .btn{
+    background:var(--ember);
+    color:var(--ink);
+    border:none;
+    font-weight:600;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    padding:12px 14px;
+    transition:filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.secondary{
+    background:transparent;
+    color:var(--paper);
+    border:1px solid var(--line);
+    font-weight:400;
+    margin-top:10px;
+  }
+  .result{margin-top:22px;display:none;}
+  .link-box{
+    background:var(--ink);
+    border:1px solid var(--ember-dim);
+    border-radius:2px;
+    padding:12px;
+    font-size:12px;
+    word-break:break-all;
+    color:var(--ember);
+    margin-bottom:10px;
+  }
+  .warn{
+    font-size:11.5px;
+    color:var(--paper-dim);
+    line-height:1.5;
+    margin-top:10px;
+  }
+  .warn b{color:var(--rust);}
+  .status{
+    font-size:13px;
+    color:var(--paper-dim);
+    text-align:center;
+    padding:20px 0;
+  }
+  .status.err{color:var(--rust);}
+  .status.ok{color:var(--moss);}
+  .progress{
+    height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:14px;display:none;
+  }
+  .progress > div{height:100%;width:30%;background:var(--ember);animation:load 1s ease-in-out infinite;}
+  @keyframes load{0%{margin-left:-30%;}100%{margin-left:100%;}}
+  .center{text-align:center;}
+  .meta-line{font-size:12px;color:var(--paper-dim);margin-bottom:18px;text-align:center;}
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<div class="card" id="card">
+  <div class="seal" id="seal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ember)">
+      <path d="M12 2c1 3-2 4-2 7a2 2 0 1 0 4 0c1 1 2 2.5 2 4.5A6 6 0 1 1 8 13.5C8 10 12 7 12 2z"/>
+    </svg>
+  </div>
+  <h1>Braise</h1>
+  <div class="tagline" id="tagline"></div>
+  <div class="row">
+    <div class="field">
+      <label id="langLabel" for="lang">Langue</label>
+      <select id="lang">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+const $ = (sel, el=document) => el.querySelector(sel);
+const API_BASE = (window.API_BASE_URL || '').replace(/\/$/, '');
+
+const MESSAGES = {
+  fr: {
+    tagline: 'Chiffré chez toi. Lu une fois. Puis rien.',
+    language: 'Langue',
+    dropZoneLabel: 'Dépose un fichier ici, ou clique pour choisir',
+    expireAfter: 'Expire après',
+    oneHour: '1 heure',
+    oneDay: '24 heures',
+    sevenDays: '7 jours',
+    allowedViews: 'Lectures autorisées',
+    oneRead: '1 (brûle après lecture)',
+    twoReads: '2',
+    fiveReads: '5',
+    encryptUpload: 'Chiffrer et déposer',
+    copy: 'Copier le lien',
+    copied: 'Copié ✓',
+    warnLink: '<b>Ce lien contient la clé de déchiffrement</b> (tout ce qui suit le #). Il n\'est jamais envoyé au serveur. Partage-le en entier, en un seul morceau, par un canal que tu utiliserais aussi pour le mot de passe.',
+    incompleteLink: 'Lien incomplet : la clé de déchiffrement (après le #) est absente.',
+    verifyingLink: 'Vérification du lien…',
+    viewsRemaining: '{count} lecture(s) restante(s)',
+    expiresIn: 'expire dans {minutes} min',
+    revealAndDownload: 'Révéler et télécharger',
+    revealWarning: 'Cliquer consomme une lecture. Si la limite est fixée à 1, ce lien deviendra inutilisable juste après.',
+    decrypting: 'Déchiffrement…',
+    linkExpired: 'Ce lien a expiré ou a déjà été consommé.',
+    downloadSuccess: '« {name} » téléchargé. Le lien vient d\'être détruit côté serveur.',
+    uploadFailed: 'Échec du dépôt : ',
+    statusError: 'Ce lien a expiré ou a déjà été consommé.',
+  },
+  en: {
+    tagline: 'Encrypted locally. Read once. Then nothing.',
+    language: 'Language',
+    dropZoneLabel: 'Drop a file here, or click to choose',
+    expireAfter: 'Expire after',
+    oneHour: '1 hour',
+    oneDay: '24 hours',
+    sevenDays: '7 days',
+    allowedViews: 'Allowed views',
+    oneRead: '1 (burns after reading)',
+    twoReads: '2',
+    fiveReads: '5',
+    encryptUpload: 'Encrypt and upload',
+    copy: 'Copy the link',
+    copied: 'Copied ✓',
+    warnLink: '<b>This link contains the decryption key</b> (everything after the #). It is never sent to the server. Share it as a whole piece through the same channel you would use for a password.',
+    incompleteLink: 'Incomplete link: the decryption key (after the #) is missing.',
+    verifyingLink: 'Verifying link…',
+    viewsRemaining: '{count} view(s) remaining',
+    expiresIn: 'expires in {minutes} min',
+    revealAndDownload: 'Reveal and download',
+    revealWarning: 'Clicking consumes one view. If the limit is 1, this link becomes unusable immediately after.',
+    decrypting: 'Decrypting…',
+    linkExpired: 'This link has expired or already been used.',
+    downloadSuccess: '“{name}” downloaded. The link was just destroyed on the server.',
+    uploadFailed: 'Upload failed: ',
+    statusError: 'This link has expired or already been used.',
+  },
+};
+
+const DEFAULT_LOCALE = 'fr';
+let locale = localStorage.getItem('braise_lang') || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'fr');
+if (!MESSAGES[locale]) locale = DEFAULT_LOCALE;
+
+typeof t !== 'function';
+function t(key){
+  return (MESSAGES[locale] && MESSAGES[locale][key]) || MESSAGES[DEFAULT_LOCALE][key] || key;
+}
+
+function format(message, values){
+  return message.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '{' + name + '}');
+}
+
+function updateUploadLabels(){
+  $('#tagline').textContent = t('tagline');
+  $('#langLabel').textContent = t('language');
+  $('#dzLabel').textContent = t('dropZoneLabel');
+  $('#ttlLabel').textContent = t('expireAfter');
+  const ttlOpts = $('#ttl').querySelectorAll('option');
+  ttlOpts[0].textContent = t('oneHour');
+  ttlOpts[1].textContent = t('oneDay');
+  ttlOpts[2].textContent = t('sevenDays');
+  $('#viewsLabel').textContent = t('allowedViews');
+  const viewsOpts = $('#views').querySelectorAll('option');
+  viewsOpts[0].textContent = t('oneRead');
+  viewsOpts[1].textContent = t('twoReads');
+  viewsOpts[2].textContent = t('fiveReads');
+  $('#go').textContent = t('encryptUpload');
+  const copyButton = $('#copy');
+  if (copyButton) copyButton.textContent = t('copy');
+  const warnLabel = $('#warnMsg');
+  if (warnLabel) warnLabel.innerHTML = t('warnLink');
+}
+
+function setLocale(lang){
+  if (!MESSAGES[lang]) return;
+  locale = lang;
+  localStorage.setItem('braise_lang', lang);
+  document.documentElement.lang = lang;
+  document.title = 'Braise';
+  $('#tagline').textContent = t('tagline');
+  $('#langLabel').textContent = t('language');
+  $('#lang').value = lang;
+  const path = location.pathname;
+  if (path.startsWith('/s/')) {
+    const id = path.split('/s/')[1];
+    renderReveal(id);
+  } else if ($('#dz')) {
+    updateUploadLabels();
+  } else {
+    renderUpload();
+  }
+}
+
+function initLocale(){
+  document.documentElement.lang = locale;
+  $('#lang').value = locale;
+  $('#tagline').textContent = t('tagline');
+  $('#langLabel').textContent = t('language');
+  $('#lang').addEventListener('change', e => setLocale(e.target.value));
+}
+
+
+// ---------- base64 helpers ----------
+function bufToB64(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToBuf(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function bufToB64Url(buf){
+  return bufToB64(buf).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64UrlToBuf(str){
+  let s = str.replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  return b64ToBuf(s);
+}
+
+// ---------- plaintext packing: [4-byte length][json meta][file bytes] ----------
+function packPlaintext(fileBuf, name, type){
+  const meta = JSON.stringify({name, type});
+  const metaBytes = new TextEncoder().encode(meta);
+  const header = new Uint8Array(4);
+  new DataView(header.buffer).setUint32(0, metaBytes.length, false);
+  const out = new Uint8Array(4 + metaBytes.length + fileBuf.byteLength);
+  out.set(header, 0);
+  out.set(metaBytes, 4);
+  out.set(new Uint8Array(fileBuf), 4 + metaBytes.length);
+  return out;
+}
+function unpackPlaintext(buf){
+  const dv = new DataView(buf);
+  const metaLen = dv.getUint32(0, false);
+  const metaBytes = new Uint8Array(buf, 4, metaLen);
+  const meta = JSON.parse(new TextDecoder().decode(metaBytes));
+  const fileBytes = new Uint8Array(buf, 4 + metaLen);
+  return {meta, fileBytes};
+}
+
+// ---------- crypto ----------
+async function encryptFile(file){
+  const fileBuf = await file.arrayBuffer();
+  const plaintext = packPlaintext(fileBuf, file.name, file.type || 'application/octet-stream');
+  const key = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, plaintext);
+  const rawKey = await crypto.subtle.exportKey('raw', key);
+  return {ciphertext, iv, rawKey};
+}
+
+async function uploadEncrypted(file, ttl, maxViews){
+  const {ciphertext, iv, rawKey} = await encryptFile(file);
+  const fd = new FormData();
+  fd.append('file', new Blob([ciphertext]), 'blob.bin');
+  fd.append('iv', bufToB64(iv));
+  fd.append('ttl', ttl);
+  fd.append('max_views', maxViews);
+  const url = API_BASE ? `${API_BASE}/api/upload` : '/api/upload';
+  const res = await fetch(url, {method:'POST', body: fd});
+  if (!res.ok) throw new Error(await res.text());
+  const {id} = await res.json();
+  const keyStr = bufToB64Url(rawKey);
+  return `${location.origin}/s/${id}#${keyStr}`;
+}
+
+async function revealAndDownload(id, keyB64Url){
+  const url = API_BASE ? `${API_BASE}/api/secret/${id}` : `/api/secret/${id}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('gone');
+  const ivB64 = res.headers.get('X-IV');
+  const ciphertext = await res.arrayBuffer();
+  const iv = new Uint8Array(b64ToBuf(ivB64));
+  const rawKey = b64UrlToBuf(keyB64Url);
+  const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+  const plaintext = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ciphertext);
+  const {meta, fileBytes} = unpackPlaintext(plaintext);
+  const blob = new Blob([fileBytes], {type: meta.type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = meta.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return meta;
+}
+
+// ---------- UI: upload view ----------
+function renderUpload(){
+  const app = $('#app');
+  app.innerHTML = `
+    <div class="dropzone" id="dz">
+      <input type="file" id="fileInput" />
+      <div class="dz-label" id="dzLabel">${t('dropZoneLabel')}</div>
+      <div class="dz-file" id="dzFile"></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label id="ttlLabel">${t('expireAfter')}</label>
+        <select id="ttl">
+          <option value="3600">${t('oneHour')}</option>
+          <option value="86400" selected>${t('oneDay')}</option>
+          <option value="604800">${t('sevenDays')}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="viewsLabel">${t('allowedViews')}</label>
+        <select id="views">
+          <option value="1">${t('oneRead')}</option>
+          <option value="2">${t('twoReads')}</option>
+          <option value="5">${t('fiveReads')}</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="go" disabled>${t('encryptUpload')}</button>
+    <div class="progress" id="progress"><div></div></div>
+    <div class="result" id="result">
+      <div class="link-box" id="link"></div>
+      <button class="btn secondary" id="copy">${t('copy')}</button>
+      <div class="warn" id="warnMsg">${t('warnLink')}</div>
+    </div>
+  `;
+
+  let file = null;
+  const dz = $('#dz'), input = $('#fileInput'), go = $('#go');
+
+  dz.addEventListener('click', () => input.click());
+  ['dragover','dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+  input.addEventListener('change', e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+
+  function setFile(f){
+    file = f;
+    $('#dzFile').textContent = `${f.name} — ${(f.size/1024/1024).toFixed(2)} Mo`;
+    go.disabled = false;
+  }
+
+  go.addEventListener('click', async () => {
+    if (!file) return;
+    go.disabled = true;
+    $('#progress').style.display = 'block';
+    try {
+      const ttl = Number($('#ttl').value) || 3600;
+      const maxViews = Number($('#views').value) || 1;
+      const link = await uploadEncrypted(file, ttl, maxViews);
+      $('#progress').style.display = 'none';
+      $('#result').style.display = 'block';
+      $('#link').textContent = link;
+      $('#copy').addEventListener('click', () => {
+        navigator.clipboard.writeText(link);
+        $('#copy').textContent = t('copied');
+      });
+    } catch (err) {
+      $('#progress').style.display = 'none';
+      go.disabled = false;
+      alert(t('uploadFailed') + err.message);
+    }
+  });
+}
+
+// ---------- UI: reveal view ----------
+function renderReveal(id){
+  const app = $('#app');
+  const keyB64Url = location.hash.slice(1);
+
+  if (!keyB64Url){
+    app.innerHTML = `<div class="status err">${t('incompleteLink')}</div>`;
+    return;
+  }
+
+  app.innerHTML = `<div class="status">${t('verifyingLink')}</div>`;
+
+  const url = API_BASE ? `${API_BASE}/api/meta/${id}` : `/api/meta/${id}`;
+  fetch(url)
+    .then(r => { if (!r.ok) throw new Error('gone'); return r.json(); })
+    .then(meta => {
+      app.innerHTML = `
+        <div class="meta-line">${format(t('viewsRemaining'), {count: meta.views_left})} · ${format(t('expiresIn'), {minutes: Math.round(meta.expires_in/60)})}</div>
+        <button class="btn" id="reveal">${t('revealAndDownload')}</button>
+        <div class="warn">${t('revealWarning')}</div>
+      `;
+      $('#reveal').addEventListener('click', async () => {
+        $('#reveal').disabled = true;
+        $('#reveal').textContent = t('decrypting');
+        try {
+          const fmeta = await revealAndDownload(id, keyB64Url);
+          $('#app').innerHTML = `<div class="status ok">${format(t('downloadSuccess'), {name: fmeta.name})}</div>`;
+          $('#seal').classList.add('burned');
+        } catch (err) {
+          $('#app').innerHTML = `<div class="status err">${t('linkExpired')}</div>`;
+          $('#seal').classList.add('burned');
+        }
+      });
+    })
+    .catch(() => {
+      app.innerHTML = `<div class="status err">${t('statusError')}</div>`;
+      $('#seal').classList.add('burned');
+    });
+}
+
+// ---------- locale init ----------
+function init(){
+  initLocale();
+  const path = location.pathname;
+  if (path.startsWith('/s/')){
+    const id = path.split('/s/')[1];
+    renderReveal(id);
+  } else {
+    renderUpload();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

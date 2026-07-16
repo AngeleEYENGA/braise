@@ -1,0 +1,37 @@
+services:
+  braise:
+    build: .
+    container_name: braise
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - MAX_UPLOAD_MB=500
+      - CLEANUP_INTERVAL_SEC=600
+
+  # Optional: uncomment to get automatic HTTPS with a real domain name.
+  # Point your domain's DNS A record at this machine first, then:
+  #   1. replace "your-domain.example" below with your real domain
+  #   2. uncomment this service and the Caddyfile it reads
+  #   3. remove the "ports" line above from the braise service
+  #      (Caddy will be the only thing exposed to the internet)
+  #
+  # caddy:
+  #   image: caddy:2-alpine
+  #   container_name: braise-caddy
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
+  #     - caddy_data:/data
+  #     - caddy_config:/config
+  #   depends_on:
+  #     - braise
+  #
+  # volumes:
+  #   caddy_data:
+  #   caddy_config:
